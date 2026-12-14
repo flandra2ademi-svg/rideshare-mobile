@@ -31,7 +31,7 @@ Përgatita projektin për publikim dhe për kontroll automatik:
   1. `NEXTAUTH_URL` mungonte.
   2. `AUTH_GITHUB_SECRET` te mjedisi Production kishte vlerë të gabuar, që jepte gabimin `OAuthCallback` gjatë hyrjes.
   Pas rregullimit, `/api/auth/session` dhe `/api/auth/providers` kthejnë `200`.
-- Çfarë ndodhi në telefon (14.12.2026, rreth 19:15–19:17; iPhone, shfletuesi Chrome; modeli nuk u shënua):
+- Çfarë ndodhi në telefon (14.12.2026, rreth 19:15–19:17; iPhone 15 Pro Max, shfletuesi Chrome):
   - Prova u bë me dy llogaritë e mia, jo me koleg: telefoni = `Flandra8` (udhëtar), laptopi = `flandra2ademi-svg` (shofer).
   - Udhëtimi `15` (Ferizaj → AAB, 08:30, 1 vend). Udhëtari dërgoi kërkesën nga telefoni dhe telefoni tregoi "Në pritje".
   - Shoferi e pranoi kërkesën nga laptopi. Pa e rifreskuar faqen, telefoni tregoi 0 vende, "U pranua", zilja 1 dhe toast-in "Shoferi e pranoi kërkesën tënde".
