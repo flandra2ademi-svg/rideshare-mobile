@@ -34,7 +34,7 @@ Projekti individual i biznesit (ArraJonë) prezantohet veçmas sipas udhëzimit 
 - Lidhja e demos (Vercel): https://rideshare-mobile-hazel.vercel.app. Rrjedha kryesore u provua aty në iPhone më 14.12.2026 (shih `java-14.md` → Prova 2).
 - Kufizimet e njohura:
   - Gjatë publikimit në Vercel hyrja kthente `500` dhe më pas `OAuthCallback`. U gjetën dhe u rregulluan dy probleme: (1) `NEXTAUTH_URL` mungonte; (2) `AUTH_GITHUB_SECRET` te Production kishte vlerë të gabuar. Pas rregullimit hyrja funksionon.
-  - Prova në telefon u bë me dy llogaritë e mia, jo me koleg. Modeli i iPhone-it, shfletuesi dhe koha deri te përditësimi nuk u shënuan.
+  - Prova në telefon u bë me dy llogaritë e mia, jo me koleg. Shfletuesi ishte Chrome në iPhone. Modeli i iPhone-it dhe koha deri te përditësimi nuk u shënuan.
   - Provat e sigurisë dhe të garës (dy kërkesa për vendin e fundit) u bënë me sesione JWT të nënshkruara lokalisht, jo me llogari reale në telefon.
   - Shoferi nuk mund ta refuzojë një kërkesë; ajo mbetet `pending`.
   - Njoftimet vijnë me polling çdo 5 sekonda, jo me Web Push.
