@@ -20,7 +20,7 @@ Përgatita projektin për publikim dhe për kontroll automatik:
   - `npm run lint`: pa gabime.
   - `npm run build`: kaloi, edhe me `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID` dhe `AUTH_GITHUB_SECRET` bosh. Kjo simulon CI pa sekrete.
   - `npm run test:integration`: "TË GJITHA PROVAT KALUAN" (pranim 200, përsëritje pa vend të dytë, 403/401/400/404/413/415, gara 200 + 409 në të dy rendet).
-  - CI në GitHub: **Nuk u krye ende.** Workflow-i niset pas push-it. Rezultati (✅/❌) duhet parë te skeda Actions: _
+  - CI në GitHub: ekzekutimi **CI #2** për commit-in `46629cf` **kaloi** (install, lint, test, build): https://github.com/flandra2ademi-svg/rideshare-mobile/actions/runs/49326061297. Ekzekutimi i parë, CI #1 për `1344f60` (i njëjti kod para heqjes së rreshtave Co-Authored-By nga mesazhet), kaloi gjithashtu.
 
 ### Prova 2: Demoja publike hapet dhe rrjedha kryesore funksionon.
 
