@@ -28,8 +28,8 @@ test('server derives passenger and driver identity from the session boundary', (
 
 test('acceptance is server-authorized and idempotent', () => {
   assert.match(route, /action === "accept"/);
-  assert.match(route, /status: 403/);
-  assert.match(route, /status: 409/);
+  assert.match(route, /, 403\)/);
+  assert.match(route, /, 409\)/);
   assert.match(migration, /k\.status = 'accepted'/);
   assert.match(migration, /RETURN QUERY SELECT k\.id/);
 });

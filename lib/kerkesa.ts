@@ -11,8 +11,9 @@ export type GjendjeKerkesash = {
   kerkesa: Kerkese[];
 };
 
+// 1–18 shifra: mbetet brenda BIGINT të PostgreSQL, pa gabim overflow (500).
 export function validoKerkeseId(value: unknown): value is string {
-  return typeof value === "string" && /^\d+$/.test(value) && value.length <= 20;
+  return typeof value === "string" && /^[1-9]\d{0,17}$/.test(value);
 }
 
 export async function lexoGjendjenKerkesave(udhetimiId: string, perdoruesiId: string, sql = getSql()): Promise<GjendjeKerkesash | null> {
@@ -54,13 +55,17 @@ export async function krijoKerkese(udhetimiId: string, udhetariId: string, sql =
   if (rows.length === 0) {
     const existing = await sql`SELECT id::text, status FROM kerkesa_udhetimeve WHERE udhetimi_id = ${udhetimiId} AND udhetari_id = ${udhetariId}`;
     if (existing.length > 0) return existing[0];
+    // Vetëm për mesazhin e qartë; INSERT-i lart është kontrolli i vërtetë.
+    const ride = (await sql`SELECT shofer_id, vende FROM udhetimet WHERE id = ${udhetimiId}`)[0];
+    if (ride?.shofer_id === udhetariId) throw new Error("PRONARI_NUK_KERKON");
+    if (ride && Number(ride.vende) <= 0) throw new Error("NUK_KA_VENDE");
     throw new Error("UDHETIMI_NUK_EKZISTON_OSE_PRONESIA");
   }
   return rows[0];
 }
 
-export async function pranoKerkesen(kerkesaId: string, shoferId: string, sql = getSql()) {
-  const rows = await sql`SELECT * FROM prano_kerkese(${kerkesaId}::BIGINT, ${shoferId})`;
+export async function pranoKerkesen(kerkesaId: string, shoferId: string, udhetimiId: string, sql = getSql()) {
+  const rows = await sql`SELECT * FROM prano_kerkese(${kerkesaId}::BIGINT, ${shoferId}, ${udhetimiId})`;
   if (rows.length === 0) throw new Error("PRANIMI_DESHTOI");
   return rows[0] as { kerkesa_id: string; udhetimi_id: string; vende: number; status: "accepted" };
 }
