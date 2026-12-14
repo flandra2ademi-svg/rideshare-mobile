@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RideShare — udhëtime të përbashkëta për studentët e AAB
 
-## Getting Started
+Projekt i lëndës "Programimi për Pajisje Mobile" (AAB, 2026/27). Shoferi publikon një udhëtim, udhëtari kërkon një vend dhe shoferi pronar e pranon. Vendet dhe statusi ndryshojnë së bashku në server. Të gjitha të dhënat janë fiktive.
 
-First, run the development server:
+Teknologjia: Next.js 16 (App Router), NextAuth me GitHub, Neon PostgreSQL dhe Vercel.
+
+## Nisja lokale
+
+Kërkohet Node.js 24 dhe një bazë falas në Neon.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local   # plotëso vlerat e tua; .env.local nuk commit-ohet
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variablat (shih `.env.example`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variabla | Nga merret |
+| --- | --- |
+| `DATABASE_URL` | Neon → Connection string |
+| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub → Settings → Developer settings → OAuth Apps. Callback: `http://localhost:3000/api/auth/callback/github` |
+| `AUTH_SECRET` | varg i rastësishëm, p.sh. `openssl rand -base64 32` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Databaza
 
-## Learn More
+Në Neon SQL Editor, ekzekuto me këtë rend:
 
-To learn more about Next.js, take a look at the following resources:
+1. `schema.sql`: udhëtimet fiktive
+2. `schema-java05.sql`: profilet dhe pronari i udhëtimit
+3. `migrations/009-favorites.sql`
+4. `migrations/010-live-ride-requests.sql`
+5. `migrations/011-notifications.sql`
+6. `migrations/012-secure-accept.sql`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Komandat
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Komanda | Çfarë bën |
+| --- | --- |
+| `npm run lint` | ESLint |
+| `npm test` | testet në `tests/` (pa databazë) |
+| `npm run build` | build për prodhim (nuk kërkon sekrete) |
+| `npm run test:integration` | provat reale të Java 12 kundër Neon dhe `next start -p 3100`. Kërkon `.env.local`, krijon dhe fshin të dhëna fiktive |
 
-## Deploy on Vercel
+CI (`.github/workflows/ci.yml`) ekzekuton `npm ci`, lint, test dhe build në çdo push në `main`, pa sekrete.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Publikimi në Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Vercel → Add New Project → importo këtë repository.
+2. Te Settings → Environment Variables (Production) shto `DATABASE_URL`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_SECRET`. Vlerat nuk shkruhen kurrë në repo.
+3. Në GitHub OAuth App shto callback-un e prodhimit: `https://<projekti>.vercel.app/api/auth/callback/github`.
+4. Deploy. Pas çdo push në `main`, Vercel publikon automatikisht.
+
+## Raportet javore
+
+`java-02.md` … `java-15.md` në rrënjë të repos. Matjet e Lighthouse janë te `docs/performance/`, dhe provat e databazës te `docs/`.

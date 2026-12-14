@@ -1,0 +1,64 @@
+# RideShare — Java 14
+
+## Çfarë ndërtova
+
+Përgatita projektin për publikim dhe për kontroll automatik:
+
+- **Teste për tri rastet e kërkuara** te `tests/java14.test.mjs`: (1) kërkesë e suksesshme (201/200 dhe vendet nga serveri), (2) pa vende të lira (409, kontrolli para shkrimit), (3) veprim pa leje (401 pa sesion, 403 për jo-pronarin dhe për pronarin që kërkon vend). Këto teste nuk kanë nevojë për databazë, që të ekzekutohen edhe në CI. Sjellja reale provohet me `npm run test:integration` (`scripts/java12-prova.mjs`) kundër Neon dhe `next start`.
+- **CI** te `.github/workflows/ci.yml`: `npm ci` → `npm run lint` → `npm test` → `npm run build` në çdo push në `main` dhe pull request. Nuk përdor asnjë sekret.
+- **`.env.example`** me emrat e variablave dhe vlera bosh. `.gitignore` vazhdon të injorojë `.env*`, me përjashtim të `.env.example`.
+- **`README.md`** i ri në shqip, pa tekstin e `create-next-app`: nisja lokale, variablat, rendi i skemave dhe migrimeve, komandat, CI dhe publikimi në Vercel.
+
+## Provat që bëra
+### Prova 1: Testet dhe ndërtimi përfundojnë me sukses.
+
+- Hapat: `npm test`, `npm run lint`, `npm run build` dhe `npm run test:integration`, lokalisht në Windows me Node 24.21.0.
+- Rezultati i pritur: të gjitha kalojnë.
+- Çfarë ndodhi realisht:
+  - Build-i i parë dështoi: `Turbopack is not supported on this platform… Only WebAssembly (WASM) bindings were loaded`. Pastaj dështoi edhe me `SyntaxError` te `app-page-turbo.runtime.prod.js`. Shkaku ishin skedarë të dëmtuar në `node_modules` (dosja është në OneDrive), jo kodi. Pas `npm ci` nga `package-lock.json`, build-i kaloi.
+  - `npm test`: **54 teste, 54 kaluan, 0 dështuan** (para shkrimit të këtij raporti testi i strukturës dështoi vetëm sepse `java-14.md` mungonte).
+  - `npm run lint`: pa gabime.
+  - `npm run build`: kaloi, edhe me `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID` dhe `AUTH_GITHUB_SECRET` bosh. Kjo simulon CI pa sekrete.
+  - `npm run test:integration`: "TË GJITHA PROVAT KALUAN" (pranim 200, përsëritje pa vend të dytë, 403/401/400/404/413/415, gara 200 + 409 në të dy rendet).
+  - CI në GitHub: **Nuk u krye ende.** Workflow-i niset pas push-it. Rezultati (✅/❌) duhet parë te skeda Actions: _
+
+### Prova 2: Demoja publike hapet dhe rrjedha kryesore funksionon.
+
+**Nuk u krye ende.** Nuk kam akses në llogarinë time të Vercel nga ky mjedis. Hapat që duhet të bëj:
+
+1. Vercel → Add New Project → importo `flandra2ademi-svg/rideshare-mobile`.
+2. Settings → Environment Variables (Production): `DATABASE_URL`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_SECRET`.
+3. GitHub OAuth App: shto callback-un `https://<projekti>.vercel.app/api/auth/callback/github`.
+4. Deploy, pastaj hape lidhjen në telefon: lista → detajet → "Kërko një vend" (udhëtar) → "Prano kërkesën" (shofer pronar) → rifresko.
+
+- Lidhja publike: _
+- Çfarë prita: lista hapet, hyrja me GitHub funksionon, vendet ulen me 1 pas pranimit.
+- Çfarë ndodhi në telefon (modeli, shfletuesi): _
+
+### Prova 3: README shpjegon nisjen lokale pa publikuar sekrete.
+
+- Hapat: Lexova README-në e re dhe ndoqa komandat `npm ci` → `.env.local` nga `.env.example` → `npm run dev`/`build`. Kontrollova historikun:
+  - `git log --all -p` (31 commit-e) me kërkim për `postgres://…@`, `npg_…`, `ghp_/gho_…`, `AUTH_SECRET=<vlerë>`, `AUTH_GITHUB_SECRET=<vlerë>` dhe JWT `eyJhbGciOi…`. Rezultati: **0 ndeshje**.
+  - Vlerat reale të katër variablave nga `.env.local` u kërkuan si tekst i saktë në të gjithë historikun dhe në skedarët e gjurmuar. Rezultati: **0 ndeshje** për secilën (vlerat nuk u printuan).
+  - `git ls-files` nuk përmban asnjë `.env*` përveç `.env.example`, që ka vetëm emra me vlera bosh. Testi `tests/java14.test.mjs` e kontrollon këtë.
+- Rezultati i pritur: asnjë sekret në repo. **Ndodhi realisht: asnjë sekret nuk u gjet.**
+- Prova me kolegun (ai/ajo e nis projektin vetëm nga README): **Nuk u krye ende.** Çfarë ndodhi: _
+
+## Ku gjendet puna
+
+- `.github/workflows/ci.yml`: CI (install, lint, test, build).
+- `.env.example`, `.gitignore`: variablat pa sekrete.
+- `README.md`: nisja lokale dhe publikimi.
+- `tests/java14.test.mjs`: tri rastet dhe kontrolli i CI/README/`.env.example`.
+- `package.json`: `test:integration`.
+- Lidhja e demonstrimit: _ (pas deploy-it në Vercel)
+
+## Çfarë mbetet për përmirësim
+
+- Testet në CI kontrollojnë kontratën e kodit (statuset, rendin e kontrolleve në SQL), jo sjelljen kundër një databaze. Sjellja reale provohet vetëm lokalisht me `test:integration`. Hapi i ardhshëm: një degë Neon për CI (branch databaze) dhe ekzekutimi i `test:integration` në GitHub Actions me secret të repos.
+- `node_modules` brenda OneDrive u dëmtua. Më mirë projekti të mbahet jashtë dosjes që sinkronizohet.
+- Funksioni i vjetër `prano_kerkese(bigint,text)` mbetet në Neon derisa versioni i ri të jetë në Vercel. Pas deploy-it mund të fshihet.
+
+## Ndihma nga AI (Artificial Intelligence – inteligjencë artificiale)
+
+Claude (Claude Code) shkroi `ci.yml`, `.env.example`, README-në, `tests/java14.test.mjs` dhe draftin e raportit. Rregulloi `node_modules` me `npm ci` dhe ekzekutoi testet, lint-in, build-in (edhe pa sekrete) dhe provat kundër Neon. Kontrolloi gjithashtu historikun git për sekrete. Deploy-in në Vercel, provën në telefon dhe provën me kolegun nuk i bëri AI. I bëj unë dhe i plotësoj te vendet bosh më lart.
