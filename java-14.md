@@ -24,16 +24,20 @@ Përgatita projektin për publikim dhe për kontroll automatik:
 
 ### Prova 2: Demoja publike hapet dhe rrjedha kryesore funksionon.
 
-**Nuk u krye ende.** Nuk kam akses në llogarinë time të Vercel nga ky mjedis. Hapat që duhet të bëj:
-
-1. Vercel → Add New Project → importo `flandra2ademi-svg/rideshare-mobile`.
-2. Settings → Environment Variables (Production): `DATABASE_URL`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_SECRET`.
-3. GitHub OAuth App: shto callback-un `https://<projekti>.vercel.app/api/auth/callback/github`.
-4. Deploy, pastaj hape lidhjen në telefon: lista → detajet → "Kërko një vend" (udhëtar) → "Prano kërkesën" (shofer pronar) → rifresko.
-
-- Lidhja publike: _
+- Lidhja publike: https://rideshare-mobile-hazel.vercel.app (lidhja e vendosur si "homepage" e repository-t në GitHub).
 - Çfarë prita: lista hapet, hyrja me GitHub funksionon, vendet ulen me 1 pas pranimit.
-- Çfarë ndodhi në telefon (modeli, shfletuesi): _
+- Kontrolli i parë (14.12.2026, me `curl` nga kompjuteri, pa hyrje): faqet `/`, `/udhetimi/1` dhe `/panel` kthenin `200`, dhe CSS-i kishte `--accent:#4361ee` (ndryshimi i Java 13). Por `/api/auth/session` dhe API-të kthenin `500` ("There is a problem with the server configuration"), pra hyrja nuk punonte.
+- Çfarë u gjet dhe u rregullua në Vercel:
+  1. `NEXTAUTH_URL` mungonte.
+  2. `AUTH_GITHUB_SECRET` te mjedisi Production kishte vlerë të gabuar, që jepte gabimin `OAuthCallback` gjatë hyrjes.
+  Pas rregullimit, `/api/auth/session` dhe `/api/auth/providers` kthejnë `200`.
+- Çfarë ndodhi në telefon (14.12.2026, rreth 19:15–19:17; iPhone, modeli dhe shfletuesi nuk u shënuan):
+  - Prova u bë me dy llogaritë e mia, jo me koleg: telefoni = `Flandra8` (udhëtar), laptopi = `flandra2ademi-svg` (shofer).
+  - Udhëtimi `15` (Ferizaj → AAB, 08:30, 1 vend). Udhëtari dërgoi kërkesën nga telefoni dhe telefoni tregoi "Në pritje".
+  - Shoferi e pranoi kërkesën nga laptopi. Pa e rifreskuar faqen, telefoni tregoi 0 vende, "U pranua", zilja 1 dhe toast-in "Shoferi e pranoi kërkesën tënde".
+  - Hapja e njoftimit `19` (kërkesa `38`) tregoi "U pranua", 0 vende dhe "Njoftimi u shënua si i lexuar nga serveri". Zilja u kthye në 0.
+  - Koha deri te përditësimi në telefon: nuk u mat.
+  - **Rezultati: rrjedha kryesore funksionon në Vercel dhe në telefon.**
 
 ### Prova 3: README shpjegon nisjen lokale pa publikuar sekrete.
 
@@ -42,7 +46,7 @@ Përgatita projektin për publikim dhe për kontroll automatik:
   - Vlerat reale të katër variablave nga `.env.local` u kërkuan si tekst i saktë në të gjithë historikun dhe në skedarët e gjurmuar. Rezultati: **0 ndeshje** për secilën (vlerat nuk u printuan).
   - `git ls-files` nuk përmban asnjë `.env*` përveç `.env.example`, që ka vetëm emra me vlera bosh. Testi `tests/java14.test.mjs` e kontrollon këtë.
 - Rezultati i pritur: asnjë sekret në repo. **Ndodhi realisht: asnjë sekret nuk u gjet.**
-- Prova me kolegun (ai/ajo e nis projektin vetëm nga README): **Nuk u krye ende.** Çfarë ndodhi: _
+- Prova me kolegun (ai/ajo e nis projektin vetëm nga README): Nuk u krye ende testimi me koleg real.
 
 ## Ku gjendet puna
 
@@ -51,7 +55,7 @@ Përgatita projektin për publikim dhe për kontroll automatik:
 - `README.md`: nisja lokale dhe publikimi.
 - `tests/java14.test.mjs`: tri rastet dhe kontrolli i CI/README/`.env.example`.
 - `package.json`: `test:integration`.
-- Lidhja e demonstrimit: _ (pas deploy-it në Vercel)
+- Lidhja e demonstrimit: https://rideshare-mobile-hazel.vercel.app
 
 ## Çfarë mbetet për përmirësim
 
@@ -61,4 +65,4 @@ Përgatita projektin për publikim dhe për kontroll automatik:
 
 ## Ndihma nga AI (Artificial Intelligence – inteligjencë artificiale)
 
-Claude (Claude Code) shkroi `ci.yml`, `.env.example`, README-në, `tests/java14.test.mjs` dhe draftin e raportit. Rregulloi `node_modules` me `npm ci` dhe ekzekutoi testet, lint-in, build-in (edhe pa sekrete) dhe provat kundër Neon. Kontrolloi gjithashtu historikun git për sekrete. Deploy-in në Vercel, provën në telefon dhe provën me kolegun nuk i bëri AI. I bëj unë dhe i plotësoj te vendet bosh më lart.
+Claude (Claude Code) shkroi `ci.yml`, `.env.example`, README-në, `tests/java14.test.mjs` dhe draftin e raportit. Rregulloi `node_modules` me `npm ci` dhe ekzekutoi testet, lint-in, build-in (edhe pa sekrete) dhe provat kundër Neon. Kontrolloi gjithashtu historikun git për sekrete. Gjatë publikimit, Claude kontrolloi me `curl` lidhjen në Vercel, gjeti që hyrja dhe API-të kthenin `500` dhe sugjeroi të kontrolloheshin variablat e mjedisit dhe callback-u i GitHub OAuth. Pas rregullimit verifikoi që `/api/auth/session` kthen `200`. Claude nuk ka akses në Vercel: variablat (`NEXTAUTH_URL`, `AUTH_GITHUB_SECRET`) i rregullova unë, dhe provën në telefon e bëra unë. Prova me kolegun nuk është bërë ende.

@@ -55,7 +55,7 @@ Kontrolle të tjera nga i njëjti auditim (pas): `meta-viewport` kaloi (nuk ka `
 
 ## Dorëzimi
 
-- Lidhja e Issue-t, pasi ta hapësh: _
-- Çfarë korrigjova, nëse kërkoi korrigjim kontrolli: _
+- Lidhja e Issue-t, pasi ta hapësh: https://github.com/arbenl/arbenl-mobile-assignments-2026-2027/issues/1277
+- Çfarë korrigjova, nëse kërkoi korrigjim kontrolli: Asgjë. Kontrolli automatik ("Kontrolli automatik i dorëzimit") dha **2/2 kontrolle teknike kaluan** për versionin `996735a`, pra nuk kërkoi korrigjim.
 
 Ndihma nga AI: Claude (Claude Code) ekzekutoi Lighthouse CLI, gjeti problemin e kontrastit në raport, propozoi ngjyrën dhe llogariti kontrastin. Bëri ndryshimin, rimatjen, skriptin e tabelës dhe draftin e raportit. Të gjithë numrat janë nga raportet JSON në `docs/performance/`.

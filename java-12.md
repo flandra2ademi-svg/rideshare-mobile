@@ -73,20 +73,31 @@ Pse funksionon: thirrja e dytë pret te `SELECT … FROM udhetimet … FOR UPDAT
 - `migrations/012-secure-accept.sql`: funksioni `prano_kerkese` me tre argumente. Bllokon kërkesën dhe udhëtimin, kontrollon pronarin nga `udhetimet.shofer_id` dhe ndryshon statusin, vendet dhe njoftimin në një transaksion. `CHECK (vende >= 0)` ekzistonte tashmë (`udhetimet_vende_check`) dhe migrimi e shton vetëm nëse mungon.
 - `tests/java12.test.mjs`: validimi i ID-së dhe kontrolle strukturore të rrugës dhe të migrimit.
 - `scripts/java12-prova.mjs` dhe `docs/java12-prova.txt`: prova reale kundër Neon dhe dalja e saj.
-- Lidhja publike e aplikacionit: shih `java-14.md`. Kodi i kësaj jave nuk është publikuar ende në Vercel.
+- Lidhja publike e aplikacionit: https://rideshare-mobile-hazel.vercel.app
 
 ## Prova me kolegun
 
-Nuk u krye ende. Plotësoje pas provës:
-- ID/rendi që zgjodhi kolegu: _
-- Parashikimi im: _
-- Rezultati real: _
+- ID/rendi që zgjodhi kolegu: Nuk u krye ende testimi me koleg real.
+- Parashikimi im: Nuk u krye ende testimi me koleg real.
+- Rezultati real: Nuk u krye ende testimi me koleg real.
 - Funksioni që e shpjegon: `prano_kerkese` te `migrations/012-secure-accept.sql` (`FOR UPDATE` mbi udhëtimin).
+
+### Testim i simuluar i konkurrencës
+
+Ky **nuk** është testi me kolegun dhe nuk përfshin persona realë. "Arta" dhe "Lira" janë dy profile fiktive (`990000001202`, `990000001203`) me sesione të nënshkruara lokalisht nga skripti `scripts/java12-prova.mjs`. Thirrjet i nisi i njëjti skript kundër `next start` lokal dhe Neon. Rezultatet më poshtë janë kopjuar nga `docs/java12-prova.txt`.
+
+| Rendi i nisjes | Kërkesat (udhëtimi `1202`, 1 vend) | Përgjigjet | Intervalet (ms) | Gjendja në DB pas garës | Riprovimi i humbëses |
+| --- | --- | --- | --- | --- | --- |
+| K-8 → K-9 | K-8, K-9 | K-8 `200`, K-9 `409` | `[10760, 10964]`, `[10761, 11374]` (mbivendosje: `true`) | `vende = 0`; K-8 `accepted`, K-9 `pending`; 1 njoftim | `409` |
+| K-10 → K-11 | K-10, K-11 | K-10 `200`, K-11 `409` | `[16289, 16499]`, `[16289, 16504]` (mbivendosje: `true`) | `vende = 0`; K-10 `accepted`, K-11 `pending`; 1 njoftim | `409` |
+
+Në të dy rendet u pranua vetëm një kërkesë dhe vendet nuk ranë nën 0. Kjo provon mbrojtjen në server dhe në databazë. Nuk provon se si sillet aplikacioni kur dy persona realë e përdorin nga pajisje të ndryshme.
 
 ## Kufizimi dhe përmirësimi
 
-- Sesionet e provës u nënshkruan lokalisht me sekretin e aplikacionit. Nuk u provua me dy llogari reale GitHub në dy browser-a ose në telefon.
-- Provat u bënë kundër `next start` lokal, jo kundër Vercel. Versioni në Vercel ende thërret funksionin 2-argumentësh deri në deploy-n tjetër. Prandaj funksioni i vjetër nuk u fshi; mund të fshihet pas deploy-it.
+- **Testi me koleg real mbetet për t'u kryer.** Deri atëherë seksioni "Prova me kolegun" mbetet i shënuar si i pakryer.
+- Provat e mësipërme (Rastet 1–3 dhe testimi i simuluar) u bënë kundër `next start` lokal. Funksioni i vjetër 2-argumentësh nuk u fshi nga Neon.
+- **Prova në prodhim (14.12.2026):** në https://rideshare-mobile-hazel.vercel.app, në telefon, u provua rrjedha e pranimit me dy llogari reale GitHub: `Flandra8` si udhëtar dhe `flandra2ademi-svg` si shofer. Kërkesa u dërgua, shoferi e pranoi, vendet ranë nga 1 në 0 dhe udhëtari mori njoftimin (detajet te `java-14.md` → Prova 2). **Gara për vendin e fundit nuk u provua me llogari reale**; ajo u provua vetëm me sesione të nënshkruara lokalisht.
 - Gara u provua me 2 thirrje paralele për 2 rende, jo me ngarkesë të madhe.
 - Nuk u provua skenari "gabim i databazës gjatë ruajtjes". Kodi e kthen si 500 pa sukses, por këtë e tregon vetëm leximi i kodit, jo një provë.
 
