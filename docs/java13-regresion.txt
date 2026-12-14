@@ -1,0 +1,47 @@
+
+=== Rasti 1 · Pranimi i vlefshëm (udhëtimi 1201, 2 vende) ===
+Arta krijon kërkesë: {"status":201,"request":{"id":"18","status":"pending"}}
+Para pranimit: {"vende":2,"kerkesat":[{"id":"18","udhetari_id":"990000001202","status":"pending"}],"njoftime":0}
+Shoferi pranon: {"status":200,"accepted":{"kerkesa_id":"18","udhetimi_id":"1201","vende":1,"status":"accepted"}}
+Përsëritja e së njëjtës ID: {"status":200,"accepted":{"kerkesa_id":"18","udhetimi_id":"1201","vende":1,"status":"accepted"}}
+Pas pranimit + përsëritjes (DB): {"vende":1,"kerkesat":[{"id":"18","udhetari_id":"990000001202","status":"accepted"}],"njoftime":1}
+Arta rilexon (GET): {"vende":1,"kerkesaIme":{"id":"18","status":"accepted"}}
+
+=== Rasti 2 · Serveri refuzon veprimin e palejuar ===
+Lira krijon kërkesë: {"status":201,"request":{"id":"19","status":"pending"}}
+Arta (udhëtare) pranon kërkesën e Lirës: {"status":403,"error":"Vetëm shoferi pronar i këtij udhëtimi mund ta pranojë kërkesën."}
+Arta dërgon edhe role/ownerId/vende false: {"status":403,"error":"Vetëm shoferi pronar i këtij udhëtimi mund ta pranojë kërkesën."}
+Pa sesion: {"status":401,"error":"Duhet të jesh i kyçur."}
+ID me format të gabuar "abc": {"status":400,"error":"ID-ja e kërkesës nuk është e vlefshme (vetëm shifra, 1–18)."}
+ID numër (jo tekst): {"status":400,"error":"ID-ja e kërkesës nuk është e vlefshme (vetëm shifra, 1–18)."}
+ID 20 shifra (jashtë BIGINT): {"status":400,"error":"ID-ja e kërkesës nuk është e vlefshme (vetëm shifra, 1–18)."}
+ID e udhëtimit të gabuar në URL: {"status":404,"error":"Kërkesa nuk u gjet në këtë udhëtim."}
+Veprim i panjohur: {"status":400,"error":"Veprimi nuk është i vlefshëm. Lejohen vetëm \"create\" ose \"accept\"."}
+JSON i prishur: {"status":400,"error":"Trupi i kërkesës nuk është JSON i vlefshëm."}
+Trup > 1 KB: {"status":413,"error":"Trupi i kërkesës është shumë i madh."}
+Content-Type jo JSON: {"status":415,"error":"Kërkesa duhet të jetë JSON."}
+Shoferi pronar kërkon vend në udhëtimin e vet: {"status":403,"error":"Je shoferi i këtij udhëtimi; nuk mund të kërkosh vend në udhëtimin tënd."}
+DB pas rastit 2: {"vende":1,"kerkesat":[{"id":"18","udhetari_id":"990000001202","status":"accepted"},{"id":"19","udhetari_id":"990000001203","status":"pending"}],"njoftime":1}
+
+=== Rasti 3 · Vendi i fundit (udhëtimi 1202, 1 vend), rendi i nisjes: arta → lira ===
+Kërkesat në pritje: {"arta":"20","lira":"21"}
+Pranim arta (K-20): {"status":409,"body":{"error":"Nuk ka më vende të lira. Rifresko faqen për gjendjen e re."},"ms":[8679,8840]}
+Pranim lira (K-21): {"status":200,"body":{"accepted":{"kerkesa_id":"21","udhetimi_id":"1202","vende":0,"status":"accepted"}},"ms":[8679,8839]}
+Thirrjet u mbivendosën në kohë: true
+DB pas garës: {"vende":0,"kerkesat":[{"id":"20","udhetari_id":"990000001202","status":"pending"},{"id":"21","udhetari_id":"990000001203","status":"accepted"}],"njoftime":1}
+arta rilexon: {"vende":0,"kerkesaIme":{"id":"20","status":"pending"}}
+lira rilexon: {"vende":0,"kerkesaIme":{"id":"21","status":"accepted"}}
+Riprovim i humbësit me 0 vende: {"status":409,"error":"Nuk ka më vende të lira. Rifresko faqen për gjendjen e re."}
+
+=== Rasti 3 · Vendi i fundit (udhëtimi 1202, 1 vend), rendi i nisjes: lira → arta ===
+Kërkesat në pritje: {"lira":"22","arta":"23"}
+Pranim lira (K-22): {"status":200,"body":{"accepted":{"kerkesa_id":"22","udhetimi_id":"1202","vende":0,"status":"accepted"}},"ms":[11614,11777]}
+Pranim arta (K-23): {"status":409,"body":{"error":"Nuk ka më vende të lira. Rifresko faqen për gjendjen e re."},"ms":[11614,11780]}
+Thirrjet u mbivendosën në kohë: true
+DB pas garës: {"vende":0,"kerkesat":[{"id":"22","udhetari_id":"990000001203","status":"accepted"},{"id":"23","udhetari_id":"990000001202","status":"pending"}],"njoftime":1}
+lira rilexon: {"vende":0,"kerkesaIme":{"id":"22","status":"accepted"}}
+arta rilexon: {"vende":0,"kerkesaIme":{"id":"23","status":"pending"}}
+Riprovim i humbësit me 0 vende: {"status":409,"error":"Nuk ka më vende të lira. Rifresko faqen për gjendjen e re."}
+
+TË GJITHA PROVAT KALUAN
+Të dhënat fiktive 1201/1202 dhe profilet e testit u fshinë.

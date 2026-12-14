@@ -6,8 +6,8 @@
   --text: #edf2fc;
   --muted: #b6c3d9;
   --line: #526481;
-  --accent: #6788ff;
-  --accent-hover: #88a2ff;
+  --accent: #4361ee; /* 5.02:1 me tekst të bardhë (ishte #6788ff, 3.21:1) */
+  --accent-hover: #3b5bdb;
 }
 
 * { box-sizing: border-box; }
